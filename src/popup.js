@@ -9,9 +9,9 @@ chrome.tabs.query({ active: true, currentWindow: true }).then(async ([tab]) => {
     $("lang").disabled = $("open").disabled = true;
     return;
   }
-  const url = new URL(origin);
+  const url = new URL(origin.origin);
   $("site").textContent = url.host;
-  languages(url.origin);
+  languages(url.origin, origin.python);
   $("open").onclick = async () => {
     try {
       if (await chrome.tabs.sendMessage(tab.id, { open: true })) window.close();

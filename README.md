@@ -17,6 +17,10 @@
 - Ctrl + Enter（macOS 用 Cmd + Enter）套用內容。取消時可捨棄草稿。若網站在編輯期間改變原文，請先複製草稿。關閉或重新整理分頁會清除尚未套用的草稿。
 - 從工具列開啟「外掛商城與佈景」，按「從 VSIX 安裝」並選取可信來源的本機 VSIX。下次開啟編輯器生效。可用隨附的 demo.vsix 測試，選 Ocean 佈景與 JavaScript，輸入 tclog 後按 Ctrl + Space，再按 Enter 插入 console.log()。
 
+## W3Schools Python
+
+在 [Try Python](https://www.w3schools.com/python/trypython.asp?filename=demo_default) 開啟 TextCode。未設定網站語言時預設使用 Python。輸入 pri 或 Print，選擇小寫 print 提示並按 Tab，可插入 print()。若提示未出現，按 Ctrl + Space。套用後再按網站的 Run。程式碼中的既有名稱與字串不會被批次改寫。
+
 ## 外掛商城
 
 從工具列選「外掛商城與佈景」，切換「色彩佈景」或「程式碼片段」，輸入關鍵字後按 Enter。點外掛名稱可查看 Open VSX 詳情，點「安裝」就會下載並匯入支援的內容。若選的是佈景，請在「已安裝」下方選擇要套用的佈景。重開編輯器即可使用。可在搜尋結果更新套件，或在已安裝清單移除。
@@ -25,7 +29,7 @@
 
 ## 相容性與隱私
 
-適用於 HTTP(S) 頂層頁面的原生 textarea，含動態新增的欄位。未涵蓋 iframe、Shadow DOM、單行輸入框及富文字編輯器。瀏覽器保護頁面與部分網站的安全政策可能限制注入或嵌入。
+支援 W3Schools Try Python 的 CodeMirror 編輯器，以及 HTTP(S) 頂層頁面的原生 textarea，含動態新增的欄位。未涵蓋 iframe、Shadow DOM、單行輸入框及富文字編輯器。瀏覽器保護頁面與部分網站的安全政策可能限制注入或嵌入。
 
 使用 VS Code 的 Monaco Editor。所有文字區沿用 Monaco Standalone 的預設已信任狀態。此狀態不會變更桌面 VS Code 或瀏覽器權限。文字在本機編輯，套用後網站可讀取。擴充功能不儲存草稿或上傳內容。語言偏好、片段與佈景留在瀏覽器本機儲存空間。
 

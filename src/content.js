@@ -6,6 +6,17 @@ root.innerHTML = `<style>button{position:fixed;background:#192440;color:#74f6db;
 const button = root.querySelector("button"),
   dialog = root.querySelector("dialog");
 let target, port;
+const w3 =
+  location.origin === "https://www.w3schools.com" &&
+  location.pathname === "/python/trypython.asp";
+const source = () => w3 && document.querySelector("textarea#textareaCode");
+const wrapper = () => w3 && document.querySelector(".CodeMirror");
+function sync(field, action) {
+  if (field !== source() || !wrapper()) return true;
+  return !field.dispatchEvent(
+    new Event("textcode:" + action, { bubbles: true, cancelable: true }),
+  );
+}
 const editable = (t) =>
   t instanceof HTMLTextAreaElement &&
   t.isConnected &&
@@ -16,10 +27,14 @@ function place() {
   if (
     dialog.open ||
     !editable(target) ||
-    ![host, target].includes(document.activeElement)
+    (![host, target].includes(document.activeElement) &&
+      !(target === source() && wrapper()?.contains(document.activeElement)))
   )
     return;
-  const r = target.getBoundingClientRect();
+  const r = (
+    (target === source() && wrapper()) ||
+    target
+  ).getBoundingClientRect();
   if (r.bottom < 0 || r.top > innerHeight || !r.width) return;
   button.style.left = Math.max(0, Math.min(innerWidth, r.right) - 106) + "px";
   button.style.top =
@@ -30,7 +45,16 @@ document.addEventListener(
   "focusin",
   (e) => {
     if (e.target === host) return;
-    target = editable(e.target) ? e.target : null;
+    target =
+      wrapper() && wrapper().contains(e.target)
+        ? source()
+        : editable(e.target)
+          ? e.target
+          : null;
+    if (w3 && target === source()) {
+      target.autocapitalize = "off";
+      e.target.setAttribute("autocapitalize", "off");
+    }
     if (target && !host.isConnected) document.documentElement.append(host);
     place();
   },
@@ -57,6 +81,7 @@ dialog.oncancel = (e) => {
 };
 function openEditor() {
   if (dialog.open || !editable(target)) return;
+  if (!sync(target, "read")) return;
   const field = target,
     value = field.value,
     start = field.selectionStart,
@@ -70,14 +95,14 @@ function openEditor() {
   iframe.onload = () => {
     iframe.onload = null;
     iframe.contentWindow.postMessage(
-      { value, start, end, site: location.origin },
+      { value, start, end, site: location.origin, python: w3 },
       new URL(url).origin,
       [channel.port2],
     );
   };
   port.onmessage = ({ data }) => {
     if (data.save) {
-      if (!editable(field) || field.value !== value)
+      if (!editable(field) || !sync(field, "read") || field.value !== value)
         return port.postMessage({
           error: "原文字區已變更或無法編輯。請複製草稿後關閉。",
         });
@@ -88,6 +113,8 @@ function openEditor() {
           HTMLTextAreaElement.prototype,
           "value",
         ).set.call(field, data.text);
+        if (!sync(field, "apply") || field.value !== data.text)
+          return port.postMessage({ error: "網站未接受變更，請複製草稿。" });
         field.dispatchEvent(new Event("input", { bubbles: true }));
         field.dispatchEvent(new Event("change", { bubbles: true }));
       }
@@ -107,14 +134,16 @@ function openEditor() {
 }
 chrome.runtime.onMessage.addListener((msg, _, reply) => {
   if (msg.site) {
-    reply(location.origin);
+    reply({ origin: location.origin, python: w3 });
     return;
   }
   if (msg.open) {
     if (!editable(target))
-      target = [...document.querySelectorAll("textarea")].find(
-        (t) => editable(t) && t.getClientRects().length,
-      );
+      target =
+        source() ||
+        [...document.querySelectorAll("textarea")].find(
+          (t) => editable(t) && t.getClientRects().length,
+        );
     if (target && !host.isConnected) document.documentElement.append(host);
     openEditor();
     reply(dialog.open);

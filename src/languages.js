@@ -1,4 +1,4 @@
-async function languages(site) {
+async function languages(site, python = false) {
   const key = "lang:" + site,
     select = document.querySelector("#lang");
   const entries = {
@@ -33,7 +33,9 @@ async function languages(site) {
   };
   for (const [id, name] of Object.entries(entries))
     select.add(new Option(name, id));
-  select.value = (await chrome.storage.local.get(key))[key] || "plaintext";
+  select.value =
+    (await chrome.storage.local.get(key))[key] ||
+    (python ? "python" : "plaintext");
   select.onchange = () => chrome.storage.local.set({ [key]: select.value });
   chrome.storage.onChanged.addListener((changes) => {
     if (changes[key]) select.value = changes[key].newValue;

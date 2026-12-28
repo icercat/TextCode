@@ -43,7 +43,7 @@ await ctx.addInitScript(() => {
     openOptionsPage() {},
   };
   chrome.tabs = {
-    sendMessage: async () => location.origin,
+    sendMessage: async () => ({ origin: location.origin }),
     query: async () => [{ id: 1, url: location.origin }],
   };
   chrome.storage = {
@@ -92,13 +92,11 @@ try {
       colors: { "editor.background": "#102135" },
     }),
   });
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: "demo.vsix",
-      mimeType: "application/octet-stream",
-      buffer: Buffer.from(buffer),
-    });
+  await page.locator("#file").setInputFiles({
+    name: "demo.vsix",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(buffer),
+  });
   await page.getByText("移除").waitFor();
   await page.selectOption("#theme", { label: "Ocean" });
   const site = "http://127.0.0.1:" + server.address().port;

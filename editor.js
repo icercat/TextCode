@@ -22,7 +22,7 @@ window.addEventListener("message", async function init(e) {
     { value, start, end, site } = e.data;
   const close = () => port.postMessage({ close: true });
   $("cancel").onclick = close;
-  const select = await languages(site);
+  const select = await languages(site, e.data.python);
   const { plugins = [], theme } = await chrome.storage.local.get([
     "plugins",
     "theme",
@@ -67,10 +67,24 @@ window.addEventListener("message", async function init(e) {
       {
         provideCompletionItems(m, pos) {
           const word = m.getWordUntilPosition(pos);
+          const before = m
+            .getLineContent(pos.lineNumber)
+            .slice(0, word.startColumn - 1);
+          const print =
+            m.getLanguageId() === "python" &&
+            word.word &&
+            "print".startsWith(word.word.toLowerCase()) &&
+            !before.endsWith(".");
           const suggestions = plugins
             .flatMap((p) => p.snippets)
             .filter(
               (s) => !s.scope.length || s.scope.includes(m.getLanguageId()),
+            )
+            .filter(
+              (s) =>
+                !print ||
+                s.prefix.toLowerCase() !== "print" ||
+                !/^\s*Print\s*\(/.test(s.body),
             )
             .map((s) => ({
               label: s.prefix,
@@ -85,6 +99,27 @@ window.addEventListener("message", async function init(e) {
                 pos.column,
               ),
             }));
+          if (print) {
+            const paren = /^\s*\(/.test(
+              m.getLineContent(pos.lineNumber).slice(pos.column - 1),
+            );
+            suggestions.unshift({
+              label: "print",
+              detail: "Python · print()",
+              kind: L.CompletionItemKind.Function,
+              preselect: true,
+              sortText: "000",
+              filterText: word.word + "print".slice(word.word.length),
+              insertText: paren ? "print" : "print($0)",
+              insertTextRules: L.CompletionItemInsertTextRule.InsertAsSnippet,
+              range: new M.Range(
+                pos.lineNumber,
+                word.startColumn,
+                pos.lineNumber,
+                pos.column,
+              ),
+            });
+          }
           return { suggestions };
         },
       },
