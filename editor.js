@@ -1,0 +1,121 @@
+window.MonacoEnvironment = {
+  getWorker(_, label) {
+    return new Worker(
+      (["typescript", "javascript"].includes(label)
+        ? "ts"
+        : ["css", "scss", "less"].includes(label)
+          ? "css"
+          : ["html", "handlebars", "razor"].includes(label)
+            ? "html"
+            : label === "json"
+              ? "json"
+              : "editor") + ".worker.js",
+    );
+  },
+};
+import * as monaco from "monaco-editor";
+const $ = (id) => document.getElementById(id);
+window.addEventListener("message", async function init(e) {
+  if (e.source !== parent || !e.ports[0] || e.data?.site !== e.origin) return;
+  window.removeEventListener("message", init);
+  const port = e.ports[0],
+    { value, start, end, site } = e.data;
+  const close = () => port.postMessage({ close: true });
+  $("cancel").onclick = close;
+  const select = await languages(site);
+  const { plugins = [], theme } = await chrome.storage.local.get([
+    "plugins",
+    "theme",
+  ]);
+  {
+    const M = monaco,
+      E = M.editor,
+      L = M.languages;
+    const custom = plugins.flatMap((p) => p.themes).find((t) => t.id === theme);
+    let style = "vs-dark";
+    if (custom)
+      try {
+        E.defineTheme("custom", custom.data);
+        style = "custom";
+      } catch {}
+    const editor = E.create($("code"), {
+      value,
+      language: select.value,
+      theme: style,
+      automaticLayout: true,
+      fontSize: 15,
+      minimap: { enabled: false },
+      wordWrap: "on",
+      padding: { top: 12 },
+      scrollBeyondLastLine: false,
+    });
+    const model = editor.getModel();
+    editor.setSelection(
+      M.Range.fromPositions(
+        model.getPositionAt(start),
+        model.getPositionAt(end),
+      ),
+    );
+    editor.revealPositionInCenter(editor.getPosition());
+    editor.focus();
+    chrome.storage.onChanged.addListener((changes) => {
+      const change = changes["lang:" + site];
+      if (change) E.setModelLanguage(model, change.newValue);
+    });
+    L.registerCompletionItemProvider(
+      Array.from(select.options, (o) => o.value),
+      {
+        provideCompletionItems(m, pos) {
+          const word = m.getWordUntilPosition(pos);
+          const suggestions = plugins
+            .flatMap((p) => p.snippets)
+            .filter(
+              (s) => !s.scope.length || s.scope.includes(m.getLanguageId()),
+            )
+            .map((s) => ({
+              label: s.prefix,
+              detail: s.name,
+              kind: L.CompletionItemKind.Snippet,
+              insertText: s.body,
+              insertTextRules: L.CompletionItemInsertTextRule.InsertAsSnippet,
+              range: new M.Range(
+                pos.lineNumber,
+                word.startColumn,
+                pos.lineNumber,
+                pos.column,
+              ),
+            }));
+          return { suggestions };
+        },
+      },
+    );
+    const ask = document.querySelector("dialog");
+    $("stay").onclick = () => {
+      ask.close();
+      editor.focus();
+    };
+    $("discard").onclick = close;
+    const cancel = () =>
+      model.getValue() === value ? close() : ask.showModal();
+    $("cancel").onclick = cancel;
+    port.onmessage = ({ data }) => {
+      if (data.cancel) cancel();
+      else $("status").textContent = data.error;
+    };
+    const save = () =>
+      port.postMessage({
+        save: true,
+        text: model.getValue(),
+        cursor: model.getOffsetAt(editor.getPosition()),
+      });
+    $("apply").disabled = false;
+    $("apply").onclick = save;
+    editor.addCommand(M.KeyMod.CtrlCmd | M.KeyCode.Enter, save);
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && !ev.defaultPrevented && !ask.open) {
+        ev.preventDefault();
+        cancel();
+      }
+    });
+  }
+});

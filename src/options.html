@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><title>TextCode 外掛管理</title
+  ><link rel="stylesheet" href="ui.css" />
+  <body class="settings">
+    <header><img src="icon.png" />TextCode</header>
+    <h1>外掛與佈景</h1>
+    <p>
+      在網頁多行文字區按 Alt + Shift + E 開始編輯。所有文字區預設為已信任的
+      Monaco 工作區。
+    </p>
+    <div class="panel">
+      <h2>安裝 VS Code 外掛</h2>
+      <p>
+        從本機 VSIX 匯入程式碼片段與 JSON
+        色彩佈景。只會安裝支援的部分，不執行外掛程式、語言伺服器或命令。同名套件會更新。
+      </p>
+      <button id="pick" class="primary">＋ 選取 .vsix 檔案</button
+      ><input hidden type="file" id="file" accept=".vsix" />
+      <p id="status" role="status"></p>
+    </div>
+    <label>編輯器佈景　<select id="theme"></select></label>
+    <p>
+      變更將在下次開啟編輯器時生效。輸入片段前綴後按 Ctrl + Space 顯示建議。
+    </p>
+    <div class="panel">
+      <h2>已安裝</h2>
+      <div id="list"></div>
+    </div>
+    <script src="options.js"></script>
+  </body>
+</html>

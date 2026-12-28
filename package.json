@@ -1,0 +1,22 @@
+{
+  "name": "textcode",
+  "version": "1.0.0",
+  "description": "在 Chrome 與 Brave 的多行文字區使用 Monaco 編輯器，支援切換程式語言與匯入 VSIX 片段及佈景。",
+  "scripts": {
+    "test": "npm run build && node test.mjs",
+    "build": "node build.mjs",
+    "brave": "npm run build && node brave.mjs"
+  },
+  "keywords": [],
+  "author": "icercat",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "jsonc-parser": "^3.3.1",
+    "monaco-editor": "^0.52.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}

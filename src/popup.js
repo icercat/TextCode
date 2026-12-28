@@ -1,0 +1,23 @@
+const $ = (id) => document.getElementById(id);
+$("manage").onclick = () => chrome.runtime.openOptionsPage();
+chrome.tabs.query({ active: true, currentWindow: true }).then(async ([tab]) => {
+  const origin = await chrome.tabs
+    .sendMessage(tab.id, { site: true })
+    .catch(() => null);
+  if (!origin) {
+    $("site").textContent = "請重新整理一般 HTTP 或 HTTPS 網頁後再試。";
+    $("lang").disabled = $("open").disabled = true;
+    return;
+  }
+  const url = new URL(origin);
+  $("site").textContent = url.host;
+  languages(url.origin);
+  $("open").onclick = async () => {
+    try {
+      if (await chrome.tabs.sendMessage(tab.id, { open: true })) window.close();
+      else $("status").textContent = "找不到可編輯的多行文字區。";
+    } catch {
+      $("status").textContent = "請重新整理網頁。Chrome 限制頁面無法使用。";
+    }
+  };
+});

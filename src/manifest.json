@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "TextCode · 文字區程式編輯器",
+  "version": "1.0.0",
+  "description": "用 Monaco 在文字區編輯程式碼，支援網站語言偏好與 VSIX 程式碼片段。",
+  "permissions": ["storage"],
+  "icons": { "128": "icon.png" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "TextCode · 切換語言"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["content.js"] }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["editor.html"], "matches": ["http://*/*", "https://*/*"] }
+  ]
+}
