@@ -21,3 +21,5 @@ chrome.tabs.query({ active: true, currentWindow: true }).then(async ([tab]) => {
     }
   };
 });
+$("custom").onclick = () =>
+  chrome.tabs.create({ url: chrome.runtime.getURL("snippets.html") });

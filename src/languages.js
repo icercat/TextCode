@@ -1,6 +1,18 @@
 async function languages(site, python = false) {
   const key = "lang:" + site,
     select = document.querySelector("#lang");
+  fillLanguages(select);
+  select.value =
+    (await chrome.storage.local.get(key))[key] ||
+    (python ? "python" : "plaintext");
+  select.onchange = () => chrome.storage.local.set({ [key]: select.value });
+  chrome.storage.onChanged.addListener((changes) => {
+    if (changes[key]) select.value = changes[key].newValue;
+  });
+  return select;
+}
+
+function fillLanguages(select) {
   const entries = {
     plaintext: "純文字",
     javascript: "JavaScript",
@@ -33,12 +45,4 @@ async function languages(site, python = false) {
   };
   for (const [id, name] of Object.entries(entries))
     select.add(new Option(name, id));
-  select.value =
-    (await chrome.storage.local.get(key))[key] ||
-    (python ? "python" : "plaintext");
-  select.onchange = () => chrome.storage.local.set({ [key]: select.value });
-  chrome.storage.onChanged.addListener((changes) => {
-    if (changes[key]) select.value = changes[key].newValue;
-  });
-  return select;
 }

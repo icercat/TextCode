@@ -1,0 +1,84 @@
+.settings {
+  max-width: 1060px;
+  margin: 4vh auto;
+}
+a,
+code {
+  color: var(--mint);
+}
+a {
+  margin-left: auto;
+  font-size: 14px;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  font: inherit;
+  margin: 5px 0 16px;
+  background: #111a2d;
+  border: 1px solid #41516d;
+  border-radius: 7px;
+  color: white;
+  padding: 10px;
+  outline-color: var(--mint);
+}
+textarea {
+  resize: vertical;
+  tab-size: 4;
+  font: 15px/1.6 monospace;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+footer {
+  padding: 16px 0 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#example {
+  margin-right: auto;
+}
+#status:not(:empty) {
+  margin-top: 14px;
+}
+section {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+section div {
+  width: 100%;
+}
+section button {
+  font-size: 13px;
+  padding: 4px 10px;
+}
+section strong,
+section small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+section strong {
+  color: var(--mint);
+}
+#delete {
+  color: #ffae99;
+}
+#confirm {
+  max-width: min(400px, 95vw);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  main {
+    display: block;
+  }
+}

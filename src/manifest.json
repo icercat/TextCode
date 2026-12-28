@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TextCode · 文字區程式編輯器",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "用 Monaco 在文字區編輯程式碼，支援網站語言偏好與 VSIX 程式碼片段。",
   "permissions": ["storage"],
   "host_permissions": [

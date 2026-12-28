@@ -17,6 +17,29 @@
 - Ctrl + Enter（macOS 用 Cmd + Enter）套用內容。取消時可捨棄草稿。若網站在編輯期間改變原文，請先複製草稿。關閉或重新整理分頁會清除尚未套用的草稿。
 - 從工具列開啟「外掛商城與佈景」，按「從 VSIX 安裝」並選取可信來源的本機 VSIX。下次開啟編輯器生效。可用隨附的 demo.vsix 測試，選 Ocean 佈景與 JavaScript，輸入 tclog 後按 Ctrl + Space，再按 Enter 插入 console.log()。
 
+## 變數與成員補全
+
+先從工具列或編輯器選擇語言。輸入變數名稱的開頭，用方向鍵選擇，再按 Tab 接受。輸入 `.` 後會自動顯示可用成員。需要重新叫出建議時按 Ctrl + Space。
+
+例如在 Python 寫下 `student_names = []` 後，下一行輸入 `stud` 可補成 `student_names`。繼續輸入 `.`，選擇 `append`，游標會停在括號內。
+
+- Python 在本機解析游標前最多 80,000 個字元，辨識賦值、函式參數、迴圈變數、常見內建型別、部分標準函式庫與簡單類別。動態型別、跨檔案定義與第三方套件可能缺少提示。分析不會執行程式碼。
+- JavaScript 與 TypeScript 使用 Monaco 內建語言服務。其他語言可重用前文識別字及相同變數曾使用的成員名稱。
+
+## 我的程式碼片段
+
+1. 點工具列 TextCode 圖示或打開外掛商城，選「我的程式碼片段」。
+2. 填寫名稱、前綴、適用語言和程式碼後按「儲存片段」。前綴使用文字、數字或底線，第一個字不能是數字。選「全部語言」可跨語言使用。
+3. 也可以按「填入 Python 範例」並儲存。在 Python 編輯器輸入 `eachp`，選取提示後按 Tab。
+
+```text
+for ${1:item} in ${2:items}:
+    print($1)
+$0
+```
+
+按 Tab 依序跳至 item、items 和最後的游標位置。改寫 item 時，print 內的 $1 也會同步更新。片段可編輯或刪除，儲存在目前瀏覽器設定檔，變更後下一次叫出提示就能使用。移除擴充功能可能會清除片段，更新時請在相同目錄覆蓋檔案並重新載入。
+
 ## W3Schools Python
 
 在 [Try Python](https://www.w3schools.com/python/trypython.asp?filename=demo_default) 開啟 TextCode。未設定網站語言時預設使用 Python。輸入 pri 或 Print，選擇小寫 print 提示並按 Tab，可插入 print()。若提示未出現，按 Ctrl + Space。套用後再按網站的 Run。程式碼中的既有名稱與字串不會被批次改寫。
@@ -39,3 +62,4 @@
 
 Node.js 22 以上，執行 npm ci 和 npm run build，再載入 dist。BRAVE 環境變數設為 Brave 執行檔完整路徑後執行 npm run brave，會以暫存設定檔測試。npm test 使用 Linux Chromium 與模擬的擴充功能 API。
 設定 BRAVE 後執行 npm run market 可連線 Open VSX 測試搜尋、下載與移除。
+執行 npm run complete 可在 Brave 測試自訂片段、Python 變數、成員提示與 JavaScript 物件補全。

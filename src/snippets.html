@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><title>TextCode · 我的程式碼片段</title>
+  <link rel="stylesheet" href="ui.css" /><link
+    rel="stylesheet"
+    href="snippets.css"
+  />
+  <body class="settings">
+    <header>
+      <img src="icon.png" alt="" />TextCode<a href="options.html"
+        >外掛商城與佈景</a
+      >
+    </header>
+    <h1>我的程式碼片段</h1>
+    <p>輸入前綴後，選取建議並按 Tab 展開。片段只儲存在這台裝置的瀏覽器。</p>
+    <main>
+      <form class="panel" id="form">
+        <h2 id="title">新增片段</h2>
+        <label
+          >片段名稱<input
+            id="name"
+            required
+            maxlength="100"
+            placeholder="例如：逐項列印"
+        /></label>
+        <div class="pair">
+          <label
+            >前綴<input
+              id="prefix"
+              required
+              maxlength="60"
+              placeholder="例如：eachp"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+          /></label>
+          <label
+            >適用語言<select id="scope">
+              <option value="">全部語言</option>
+            </select></label
+          >
+        </div>
+        <label
+          >程式碼<textarea
+            id="body"
+            required
+            rows="9"
+            maxlength="100000"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="for ${1:item} in ${2:items}:&#10;    print($1)&#10;$0"
+          ></textarea>
+        </label>
+        <small
+          >用 <code>${1:item}</code> 設定預設值、<code>$1</code>
+          同步對應欄位，<code>$0</code> 指定最後的游標位置。</small
+        >
+        <footer>
+          <button type="button" id="example">填入 Python 範例</button
+          ><button type="button" id="clear">清除</button
+          ><button class="primary" id="save">儲存片段</button>
+        </footer>
+        <div id="status" role="status"></div>
+      </form>
+      <aside class="panel">
+        <h2>已儲存 <small id="count"></small></h2>
+        <div id="list"></div>
+      </aside>
+    </main>
+    <dialog id="confirm">
+      <p id="question"></p>
+      <form method="dialog">
+        <button>取消</button> <button id="delete" value="yes">確認刪除</button>
+      </form>
+    </dialog>
+    <script src="languages.js"></script>
+    <script src="snippets.js"></script>
+  </body>
+</html>

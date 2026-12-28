@@ -32,3 +32,5 @@ await build({
   outdir: "dist",
   legalComments: "eof",
 });
+for (const lib of ["common", "highlight", "lr", "python"])
+  copy("node_modules/@lezer/" + lib + "/LICENSE", "dist/lezer-" + lib + ".txt");

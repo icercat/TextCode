@@ -13,6 +13,7 @@ window.MonacoEnvironment = {
     );
   },
 };
+import { localItems } from "./completions.js";
 import * as monaco from "monaco-editor";
 const $ = (id) => document.getElementById(id);
 window.addEventListener("message", async function init(e) {
@@ -23,10 +24,11 @@ window.addEventListener("message", async function init(e) {
   const close = () => port.postMessage({ close: true });
   $("cancel").onclick = close;
   const select = await languages(site, e.data.python);
-  const { plugins = [], theme } = await chrome.storage.local.get([
-    "plugins",
-    "theme",
-  ]);
+  let {
+    plugins = [],
+    theme,
+    mySnippets = [],
+  } = await chrome.storage.local.get(["plugins", "mySnippets", "theme"]);
   {
     const M = monaco,
       E = M.editor,
@@ -43,6 +45,10 @@ window.addEventListener("message", async function init(e) {
       language: select.value,
       theme: style,
       automaticLayout: true,
+      quickSuggestions: { other: true, comments: false, strings: false },
+      suggestOnTriggerCharacters: true,
+      wordBasedSuggestions: "currentDocument",
+      tabCompletion: "on",
       fontSize: 15,
       minimap: { enabled: false },
       wordWrap: "on",
@@ -59,24 +65,30 @@ window.addEventListener("message", async function init(e) {
     editor.revealPositionInCenter(editor.getPosition());
     editor.focus();
     chrome.storage.onChanged.addListener((changes) => {
+      if (changes.mySnippets) mySnippets = changes.mySnippets.newValue || [];
       const change = changes["lang:" + site];
       if (change) E.setModelLanguage(model, change.newValue);
     });
     L.registerCompletionItemProvider(
       Array.from(select.options, (o) => o.value),
       {
+        triggerCharacters: ["."],
         provideCompletionItems(m, pos) {
           const word = m.getWordUntilPosition(pos);
           const before = m
             .getLineContent(pos.lineNumber)
             .slice(0, word.startColumn - 1);
+          const local = localItems(M, m, pos, word, before);
+          if (before.endsWith(".")) return { suggestions: local };
           const print =
             m.getLanguageId() === "python" &&
             word.word &&
             "print".startsWith(word.word.toLowerCase()) &&
             !before.endsWith(".");
-          const suggestions = plugins
-            .flatMap((p) => p.snippets)
+          const suggestions = [
+            ...mySnippets,
+            ...plugins.flatMap((p) => p.snippets),
+          ]
             .filter(
               (s) => !s.scope.length || s.scope.includes(m.getLanguageId()),
             )
@@ -89,6 +101,7 @@ window.addEventListener("message", async function init(e) {
             .map((s) => ({
               label: s.prefix,
               detail: s.name,
+              sortText: s.id ? "0" + s.prefix : "2" + s.prefix,
               kind: L.CompletionItemKind.Snippet,
               insertText: s.body,
               insertTextRules: L.CompletionItemInsertTextRule.InsertAsSnippet,
@@ -120,7 +133,7 @@ window.addEventListener("message", async function init(e) {
               ),
             });
           }
-          return { suggestions };
+          return { suggestions: [...suggestions, ...local] };
         },
       },
     );
