@@ -3,7 +3,6 @@ import { zipSync, strToU8 } from "fflate";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
 const dir = resolve("dist");
 import { createHash } from "node:crypto";
 const id = createHash("sha256")
@@ -46,8 +45,13 @@ try {
       colors: { "editor.background": "#102135" },
     }),
   });
-  writeFileSync("demo.vsix", buffer);
-  await page.locator("#file").setInputFiles("demo.vsix");
+  await page
+    .locator("#file")
+    .setInputFiles({
+      name: "demo.vsix",
+      mimeType: "application/octet-stream",
+      buffer: Buffer.from(buffer),
+    });
   await page.getByText("移除").waitFor();
   await page.selectOption("#theme", { label: "Ocean" });
   const site = "http://127.0.0.1:" + server.address().port;
