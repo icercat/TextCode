@@ -1,0 +1,155 @@
+.editor [hidden] {
+  display: none !important;
+}
+#python,
+.tools,
+#console-input,
+#python button,
+.tools button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#python {
+  margin-left: auto;
+}
+#python button,
+.tools button,
+#console-input button {
+  border-radius: 4px;
+  line-height: 1.4;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+#python #run {
+  color: #a0f5da;
+  background: #133738;
+  border-color: #32665e;
+}
+#python #run:hover {
+  background: #1c4944;
+}
+#python #stop {
+  color: #ffbab7;
+  background: #462531;
+  border-color: #714556;
+}
+#python kbd {
+  opacity: 0.75;
+  font: 12px system-ui;
+}
+#terminal {
+  flex: none;
+  height: clamp(130px, 32vh, 400px);
+  display: flex;
+  flex-direction: column;
+  background: #191d26;
+  border-top: 1px solid #465167;
+  color: #d6dcea;
+}
+#terminal.large {
+  height: 60vh;
+}
+.tools {
+  padding: 0 12px 0 18px;
+  gap: 12px;
+  font-size: 12px;
+  color: #acb8ce;
+  min-height: 36px;
+}
+.tools b {
+  font-weight: 500;
+  line-height: 34px;
+  color: #f1f4ff;
+  border-bottom: 1px solid var(--mint);
+}
+.tools button,
+#python #terminal-toggle {
+  padding: 4px;
+  border-color: transparent;
+  background: transparent;
+  color: #c6d1e4;
+}
+.tools button:hover,
+#python #terminal-toggle:hover {
+  background: #334154;
+}
+.large #maximize i {
+  transform: rotate(180deg);
+}
+#run-state {
+  margin-left: auto;
+}
+#screen {
+  overflow: auto;
+  flex: 1;
+  padding: 6px 18px 12px;
+  scrollbar-color: #454f62 transparent;
+}
+#output,
+#stdin {
+  margin: 0;
+  font:
+    14px/1.55 Consolas,
+    "DejaVu Sans Mono",
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+}
+#output .stderr,
+#run-state.error {
+  color: #ff9696;
+}
+#output .input,
+#run-state.success,
+#console-input span {
+  color: var(--mint);
+}
+#console-input {
+  padding: 5px 12px 5px 18px;
+  border-top: 1px solid #364257;
+  background: #202735;
+}
+#stdin {
+  min-width: 0;
+  flex: 1;
+  background: none;
+  border: 0;
+  color: white;
+  outline: none;
+}
+#console-input:focus-within {
+  border-top-color: var(--mint);
+}
+@media (max-width: 640px) {
+  .editor header small,
+  .runtime-label,
+  #python kbd {
+    display: none;
+  }
+  .editor header,
+  .tools {
+    gap: 5px;
+  }
+  .editor header {
+    padding: 8px;
+  }
+  .editor header img {
+    width: 24px;
+  }
+  #python button {
+    padding: 5px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 425px) {
+  #terminal,
+  #terminal.large {
+    height: 42vh;
+  }
+  .editor header,
+  .editor footer {
+    padding-block: 3px;
+  }
+}

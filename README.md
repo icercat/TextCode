@@ -17,6 +17,23 @@
 - Ctrl + Enter（macOS 用 Cmd + Enter）套用內容。取消時可捨棄草稿。若網站在編輯期間改變原文，請先複製草稿。關閉或重新整理分頁會清除尚未套用的草稿。
 - 從工具列開啟「外掛商城與佈景」，按左上方套件圖示「從 VSIX 安裝」並選取可信來源的本機 VSIX。下次開啟編輯器生效。可用隨附的 demo.vsix 測試，選 Ocean 佈景與 JavaScript，輸入 tclog 後按 Ctrl + Space，再按 Enter 插入 console.log()。
 
+## 直接執行 Python
+
+在 TextCode 選擇 Python，按右上角「執行 Python」或 F5，即可在下方的終端機查看輸出及錯誤行號。不必先套用到網頁，也不需要安裝商城中的 Python 外掛。
+
+```python
+from math import sqrt
+name = input("你的名字？")
+n = int(input("數字？"))
+print(f"{name}，答案是 {sqrt(n)}")
+```
+
+- 遇到 `input()` 時，在終端機輸入一行並按 Enter。使用 `sys.stdin.read()` 可輸入多行，按「EOF」或 Ctrl+D 結束輸入。互動輸入需要支援 WebAssembly JSPI 的新版 Chrome 或 Brave。
+- 按「停止」或 Shift+F5 中止程式。隱藏終端機會保留執行狀態，切換到其他語言或關閉編輯器會停止執行。
+- 每次執行都會啟動獨立的 Python 3.14.2 環境。變數與暫存檔不會保留。程式連續執行 30 秒或輸出達 65,536 個 UTF-16 單位就會停止。等待輸入時暫停計時，送出後重新計時。
+- 直譯器隨安裝包提供，透過 Pyodide 在本機沙箱運作。支援常用的 Python 標準函式庫，例如 `math`、`random` 和 `json`。沒有連接電腦上的 Python、網路服務或 pip 套件。請先確認網頁提供的程式碼可信再執行。
+- F5 只執行當前草稿。需要將程式碼寫回原本的文字區，請另按「套用」或 Ctrl+Enter。
+
 ## 變數與成員補全
 
 先從工具列或編輯器選擇語言。輸入變數名稱的開頭，用方向鍵選擇，再按 Tab 接受。輸入 `.` 後會自動顯示可用成員。需要重新叫出建議時按 Ctrl + Space。
@@ -59,7 +76,7 @@ $0
 
 ## W3Schools Python
 
-在 [Try Python](https://www.w3schools.com/python/trypython.asp?filename=demo_default) 開啟 TextCode。未設定網站語言時預設使用 Python。輸入 pri 或 Print，選擇小寫 print 提示並按 Tab，可插入 print()。若提示未出現，按 Ctrl + Space。套用後再按網站的 Run。程式碼中的既有名稱與字串不會被批次改寫。
+在 [Try Python](https://www.w3schools.com/python/trypython.asp?filename=demo_default) 開啟 TextCode。未設定網站語言時預設使用 Python。輸入 pri 或 Print，選擇小寫 print 提示並按 Tab，可插入 print()。若提示未出現，按 Ctrl + Space。可按 F5 在本機測試，或套用後按網站的 Run 交由網站執行。程式碼中的既有名稱與字串不會被批次改寫。
 
 ## 外掛商城
 
@@ -91,3 +108,5 @@ $0
 Node.js 22 以上，執行 npm ci 和 npm run build，再載入 dist。BRAVE 環境變數設為 Brave 執行檔完整路徑後執行 npm run brave，會以暫存設定檔測試。npm test 使用 Linux Chromium 與模擬的擴充功能 API。
 設定 BRAVE 後執行 npm run market 可連線 Open VSX 測試搜尋、下載與移除。
 執行 npm run complete 可在 Brave 測試自訂片段、Python 變數、成員提示與 JavaScript 物件補全。
+
+設定 BRAVE 後執行 npm run runtime 可在離線狀態測試內建 Python 直譯器、終端機輸入、錯誤和中止。執行 node python.mjs 可連線 W3Schools 測試執行與套用。

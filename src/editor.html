@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="zh-Hant">
   <meta charset="utf-8" /><link rel="stylesheet" href="ui.css" />
+  <link rel="stylesheet" href="codicons.css" />
+  <link rel="stylesheet" href="terminal.css" />
   <body class="editor">
     <header>
       <img src="icon.png" />TextCode<select
@@ -8,8 +10,60 @@
         aria-label="程式語言"
       ></select
       ><small>✓ 已信任的工作區</small>
+      <div id="python" hidden>
+        <button
+          id="terminal-toggle"
+          title="顯示或隱藏終端機"
+          aria-label="切換 Python 終端機"
+          aria-controls="terminal"
+          aria-expanded="false"
+        >
+          <i class="codicon codicon-terminal"></i>
+        </button>
+        <button
+          id="run"
+          title="在本機執行目前程式碼 (F5)"
+          aria-keyshortcuts="F5"
+        >
+          <i class="codicon codicon-play"></i>執行 Python <kbd>F5</kbd>
+        </button>
+        <button id="stop" title="停止執行 (Shift+F5)" hidden>
+          <i class="codicon codicon-debug-stop"></i>停止 <kbd>⇧ F5</kbd>
+        </button>
+      </div>
     </header>
     <div id="code"></div>
+    <div id="terminal" hidden>
+      <div class="tools">
+        <b>終端機</b><span class="runtime-label">Python 3.14 · 本機</span>
+        <span id="run-state" role="status">就緒</span>
+        <button id="clear-output" title="清除輸出" aria-label="清除輸出">
+          <i class="codicon codicon-trash"></i>
+        </button>
+        <button id="maximize" title="切換面板大小" aria-label="切換面板大小">
+          <i class="codicon codicon-chevron-up"></i>
+        </button>
+        <button id="hide-terminal" title="隱藏終端機" aria-label="隱藏終端機">
+          <i class="codicon codicon-close"></i>
+        </button>
+      </div>
+      <div id="screen" tabindex="0">
+        <pre id="output" role="log" aria-label="執行輸出"></pre>
+      </div>
+      <form id="console-input" hidden>
+        <span>❯</span>
+        <input
+          id="stdin"
+          aria-label="Python 標準輸入"
+          placeholder="輸入後按 Enter"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+        />
+        <button type="button" id="eof" title="結束輸入 (Ctrl+D)">EOF</button>
+        <button>送出 ↵</button>
+      </form>
+    </div>
     <footer>
       <span id="status"></span><button id="cancel">取消</button
       ><button id="apply" class="primary" disabled>套用 Ctrl ↵</button>

@@ -1,21 +1,26 @@
 {
   "manifest_version": 3,
   "name": "TextCode · 文字區程式編輯器",
-  "version": "1.5.0",
-  "description": "用 Monaco 在文字區編輯程式碼，支援網站語言偏好與 VSIX 程式碼片段。",
+  "version": "1.6.0",
+  "description": "用 Monaco 在文字區編輯程式碼，內建離線 Python 3.14 直譯器，支援程式碼片段與佈景。",
   "permissions": ["storage"],
   "host_permissions": [
     "https://open-vsx.org/*",
     "https://openvsx.eclipsecontent.org/*"
   ],
-  "icons": { "128": "icon.png" },
+  "icons": {
+    "128": "icon.png"
+  },
   "action": {
     "default_popup": "popup.html",
     "default_title": "TextCode · 切換語言"
   },
   "options_page": "options.html",
   "content_scripts": [
-    { "matches": ["http://*/*", "https://*/*"], "js": ["content.js"] },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"]
+    },
     {
       "matches": ["https://www.w3schools.com/python/trypython.asp*"],
       "world": "MAIN",
@@ -23,6 +28,15 @@
     }
   ],
   "web_accessible_resources": [
-    { "resources": ["editor.html"], "matches": ["http://*/*", "https://*/*"] }
-  ]
+    {
+      "resources": ["editor.html", "python/sandbox.html"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ],
+  "sandbox": {
+    "pages": ["python/sandbox.html"]
+  },
+  "content_security_policy": {
+    "sandbox": "sandbox allow-scripts; default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'none';"
+  }
 }

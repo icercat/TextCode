@@ -191,6 +191,15 @@ function paint(item) {
   notice.className = state;
   const message = el("div");
   message.append(el("b", label), el("span", badge.title));
+  if (key(ext) === "ms-python.python") {
+    message.append(
+      el(
+        "p",
+        "TextCode 已內建 Python 3.14。將編輯器語言切換為 Python，按 F5 即可執行，無須安裝此外掛。",
+        "ready",
+      ),
+    );
+  }
   notice.replaceChildren(icon(symbol), message);
   const actions = $("actions");
   actions.replaceChildren();

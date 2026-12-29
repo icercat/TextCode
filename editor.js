@@ -13,6 +13,7 @@ window.MonacoEnvironment = {
     );
   },
 };
+import { mountTerminal } from "./terminal.js";
 import { localItems, pythonHover } from "./completions.js";
 import { keywordProvider } from "./python-keywords.js";
 import * as monaco from "monaco-editor";
@@ -58,6 +59,7 @@ window.addEventListener("message", async function init(e) {
       scrollBeyondLastLine: false,
     });
     const model = editor.getModel();
+    mountTerminal(editor);
     editor.setSelection(
       M.Range.fromPositions(
         model.getPositionAt(start),

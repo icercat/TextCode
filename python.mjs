@@ -42,6 +42,9 @@ try {
   await editor.waitForSelector(".suggest-widget.visible .monaco-list-row");
   await page.keyboard.press("Tab");
   await page.keyboard.insertText('"Print"');
+  await editor.click("#run");
+  await editor.waitForSelector("#run:visible");
+  assert.equal((await editor.textContent("#output")).trim(), "Print");
   await editor.click("#apply");
   const code = await page.locator("#textareaCode").inputValue();
   console.log(code);

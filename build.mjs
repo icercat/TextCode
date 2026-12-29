@@ -64,3 +64,29 @@ await build({
   loader: { ".ttf": "file" },
   outfile: "dist/codicons.css",
 });
+
+// Bundle the interpreter for offline use. Only the isolated sandbox builds a
+// worker, using this fixed local bundle, never a URL supplied by the host page.
+for (const name of [
+  "pyodide.asm.wasm",
+  "python_stdlib.zip",
+  "pyodide-lock.json",
+]) {
+  copy("node_modules/pyodide/" + name, "dist/python/" + name);
+}
+const worker = await build({
+  entryPoints: ["python-worker.js"],
+  bundle: true,
+  format: "iife",
+  define: { "import.meta.url": "self.location.href" },
+  write: false,
+  loader: { ".py": "text" },
+  external: ["node:*", "ws"],
+  legalComments: "eof",
+});
+await build({
+  entryPoints: ["python-sandbox.js"],
+  bundle: true,
+  outfile: "dist/python/sandbox.js",
+  define: { PYTHON_WORKER_SOURCE: JSON.stringify(worker.outputFiles[0].text) },
+});
