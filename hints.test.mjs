@@ -96,3 +96,34 @@ test("recursive calls stop", () =>
   ));
 test("use the most recent assignment", () =>
   assert.ok(!labels('x=[]\nx.append(1)\nx="ok"\nx.').includes("append")));
+
+import { keywordHints } from "./python-keywords.js";
+test("all Python reserved words and contextual keywords are available without imports", () => {
+  const all = keywordHints("", "").map((s) => s.label);
+  const reserved =
+    "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(
+      " ",
+    );
+  for (const word of [...reserved, "match", "case", "type"])
+    assert.ok(all.includes(word), word);
+});
+test("complete keywords with Python spelling and casing", () => {
+  for (const [prefix, expected] of [
+    ["br", "break"],
+    ["cont", "continue"],
+    ["contuinu", "continue"],
+    ["ret", "return"],
+    ["trU", "True"],
+    ["noN", "None"],
+  ]) {
+    assert.ok(
+      keywordHints("for x in items:\n    ", prefix).some(
+        (item) => item.label === expected,
+      ),
+    );
+  }
+});
+test("exclude keywords from attribute, comment and string suggestions", () => {
+  for (const code of ["obj.", "obj.   ", "# note ", "s = '", 's = """abc\n'])
+    assert.deepEqual(keywordHints(code, "br"), []);
+});

@@ -26,6 +26,12 @@
 - Python 會根據目前程式碼推測型別。把滑鼠停在變數上，或查看補全選單右側的型別。分析只使用游標前最多 80,000 個字元，不會執行或上傳程式碼。
 - JavaScript 與 TypeScript 使用 Monaco 內建語言服務。其他語言可重用前文識別字及相同變數曾使用的成員名稱。
 
+### Python 關鍵字
+
+選擇 Python 後，輸入 `br`、`cont`、`pas` 或 `ret`，即可選取 `break`、`continue`、`pass` 或 `return`。按 Tab 接受建議，或按 Ctrl + Space 重新顯示清單。誤打 `contuinu` 時也會建議 `continue`，不會自行更改原文。
+
+內建 Python 的 35 個保留字和 `match`、`case`、`type` 三個情境關鍵字。提示會保留 `True`、`False`、`None` 的大小寫。請依程式情境使用，例如 `break` 和 `continue` 只能用在迴圈內。
+
 ### Python 型別推斷
 
 | 程式碼 | 推測型別 | 輸入句點後的提示 |

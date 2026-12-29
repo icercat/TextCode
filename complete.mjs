@@ -67,6 +67,28 @@ try {
     }
     console.log("found", label);
   }
+  for (const [prefix, word] of [
+    ["br", "break"],
+    ["cont", "continue"],
+    ["contuinu", "continue"],
+    ["pas", "pass"],
+    ["ret", "return"],
+    ["tru", "True"],
+  ]) {
+    await setup("while True:\n    ");
+    await key.type(prefix, { delay: 75 });
+    await suggest(word);
+    await key.press("Tab");
+    await frame
+      .locator(".view-line")
+      .last()
+      .filter({ hasText: word })
+      .waitFor({ timeout: 3000 });
+    assert.equal(
+      (await frame.locator(".view-line").last().innerText()).trim(),
+      word,
+    );
+  }
   await setup('names = ["Amy", "Leo"]\nfor student in names:\n    student');
   await key.type(".");
   await suggest("capitalize");

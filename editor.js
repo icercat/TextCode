@@ -14,6 +14,7 @@ window.MonacoEnvironment = {
   },
 };
 import { localItems, pythonHover } from "./completions.js";
+import { keywordProvider } from "./python-keywords.js";
 import * as monaco from "monaco-editor";
 const $ = (id) => document.getElementById(id);
 window.addEventListener("message", async function init(e) {
@@ -70,6 +71,7 @@ window.addEventListener("message", async function init(e) {
       const change = changes["lang:" + site];
       if (change) E.setModelLanguage(model, change.newValue);
     });
+    L.registerCompletionItemProvider("python", keywordProvider(M));
     L.registerHoverProvider("python", {
       provideHover(m, pos) {
         return pythonHover(M, m, pos);
