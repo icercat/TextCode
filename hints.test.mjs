@@ -28,3 +28,71 @@ test("no leaked variables", () => {
     !result.some((name) => ["secret", "fake", "otherVar"].includes(name)),
   );
 });
+
+for (const [code, type, want] of [
+  ['names=["Amy","Bob"]\nfor name in names:\n    name.', "str", "upper"],
+  ['names=["Amy"]\nnames[0].', "str", "strip"],
+  ["items = input().split()\nitems[-1].", "str", "lower"],
+  ['data = {"name":"Ada","age":34}\ndata["age"].', "int", "bit_length"],
+  ['data = {"name":"Ada","age":34}\ndata.get("name").', "str", "strip"],
+  [
+    'students=[{"name":"Amy"}]\nfor i,user in enumerate(students):\n    user["name"].',
+    "str",
+    "replace",
+  ],
+  ["nums=list(map(int,input().split()))\nnums[0].", "int", "bit_length"],
+  [
+    'ages = {"a": 1, "b": 3}\nfor k,v in ages.items():\n v.',
+    "int",
+    "bit_length",
+  ],
+  [
+    "values = [s.upper() for s in input().split()]\nvalues.pop().",
+    "str",
+    "lower",
+  ],
+  ['d={}\nd["a"]=[]\nd["a"].', "list", "append"],
+  ['record: dict[str, list[int]]\nrecord["scores"][0].', "int", "bit_length"],
+  ["price = 5/2\nprice.", "float", "is_integer"],
+  ["answer = int(input()) + 1\nanswer.", "int", "bit_count"],
+  ["a,b = input().split()\nb.", "str", "strip"],
+  ['name, count = ("hi",3)\ncount.', "int", "bit_length"],
+  ["a=b=[]\nb.", "list", "append"],
+  [
+    "def read():\n    return input().split()\nwords = read()\nwords.",
+    "list[str]",
+    "sort",
+  ],
+  [
+    'def first(text):\n    pieces = text.split()\n    return pieces[0]\nname = first("A B")\nname.',
+    "str",
+    "upper",
+  ],
+  ["def read() -> list[str]:\n    pass\nread()[0].", "str", "upper"],
+  ["def f(x):\n    if isinstance(x, str):\n        x.", "str", "strip"],
+  ["def f(x):\n    x.append(1)\n    x.", "list[int]", "sort"],
+  ['a=[]\na.append("Amy")\na[0].', "str", "strip"],
+  ["from math import sqrt\nx = sqrt(2)\nx.", "float", "is_integer"],
+  ['x = "hello"\nx = x.', "str", "upper"],
+  [
+    'class A:\n def __init__(self):\n  self.value = "test"\n def get(self):\n  return self.value\na=A()\na.get().',
+    "str",
+    "upper",
+  ],
+]) {
+  test("infer " + code, () =>
+    assert.equal(
+      pythonHints(code, code.length, true).find((i) => i.label === want)?.type,
+      type,
+    ),
+  );
+}
+test("do not assume a mixed list has a single element type", () =>
+  assert.deepEqual(labels('a=["a",1]\nfor x in a:\n x.'), []));
+test("recursive calls stop", () =>
+  assert.deepEqual(
+    labels("def recurse():\n return recurse()\nr=recurse()\nr."),
+    [],
+  ));
+test("use the most recent assignment", () =>
+  assert.ok(!labels('x=[]\nx.append(1)\nx="ok"\nx.').includes("append")));

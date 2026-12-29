@@ -23,8 +23,19 @@
 
 例如在 Python 寫下 `student_names = []` 後，下一行輸入 `stud` 可補成 `student_names`。繼續輸入 `.`，選擇 `append`，游標會停在括號內。
 
-- Python 在本機解析游標前最多 80,000 個字元，辨識賦值、函式參數、迴圈變數、常見內建型別、部分標準函式庫與簡單類別。動態型別、跨檔案定義與第三方套件可能缺少提示。分析不會執行程式碼。
+- Python 會根據目前程式碼推測型別。把滑鼠停在變數上，或查看補全選單右側的型別。分析只使用游標前最多 80,000 個字元，不會執行或上傳程式碼。
 - JavaScript 與 TypeScript 使用 Monaco 內建語言服務。其他語言可重用前文識別字及相同變數曾使用的成員名稱。
+
+### Python 型別推斷
+
+| 程式碼 | 推測型別 | 輸入句點後的提示 |
+| --- | --- | --- |
+| `words = input().split()` | `list[str]` | `words.` 提示 `append`、`sort` |
+| `for word in words:` | `str` | 迴圈內的 `word.` 提示 `upper`、`strip` |
+| `profile = {"age": 20, "name": "Amy"}` | `dict` | `profile["name"].` 提示字串方法，`profile["age"].` 提示整數方法 |
+| `average = sum([1, 2]) / 2` | `float` | `average.` 提示 `is_integer` |
+
+也能辨識簡單函式的回傳值、型別註記、常見內建函式、部分標準函式庫、串列生成式、解包和 `isinstance` 判斷。無法判斷的第三方套件、複雜分支或動態資料可能沒有提示或推測錯誤，可以補上如 `names: list[str]` 的型別註記。
 
 ## 我的程式碼片段
 

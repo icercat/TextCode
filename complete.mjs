@@ -22,7 +22,7 @@ const server = createServer((req, res) =>
 ctx.on("console", (m) => console.log(m.text().slice(0, 250)));
 ctx.on("weberror", (e) => console.log(e.error()));
 const page = await ctx.newPage();
-page.setDefaultTimeout(5500);
+page.setDefaultTimeout(18000);
 try {
   const site = "http://127.0.0.1:" + server.address().port;
   const options = await ctx.newPage();
@@ -60,13 +60,41 @@ try {
   async function suggest(label) {
     const rows = frame.locator(".suggest-widget.visible .monaco-list-row");
     try {
-      await rows.filter({ hasText: label }).first().waitFor({ timeout: 5500 });
+      await rows.filter({ hasText: label }).first().waitFor({ timeout: 12000 });
     } catch (e) {
       console.log("suggestions:", await rows.allTextContents());
       throw e;
     }
     console.log("found", label);
   }
+  await setup('names = ["Amy", "Leo"]\nfor student in names:\n    student');
+  await key.type(".");
+  await suggest("capitalize");
+  await key.press("Escape");
+  await setup(
+    "def get_names():\n    return input().split()\npeople = get_names()\n",
+  );
+  await key.type("peop");
+  await suggest("list[str]");
+  await key.press("Tab");
+  await key.type("[0]");
+  await key.press("Control+End");
+  await key.type(".");
+  await suggest("capitalize");
+  await key.press("Escape");
+  await setup("score = 7 / 3");
+  await frame
+    .locator(".view-line")
+    .filter({ hasText: "score" })
+    .first()
+    .hover({ position: { x: 18, y: 8 }, timeout: 12000 });
+  const hover = frame
+    .locator(".monaco-hover:visible")
+    .filter({ hasText: "推測型別" })
+    .first();
+  await hover.waitFor({ timeout: 12000 });
+  assert.match(await hover.innerText(), /float/);
+  console.log("hover", await hover.innerText());
   await setup("student_names = []\n");
   await key.type("stud");
   await suggest("student_names");

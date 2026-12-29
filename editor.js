@@ -13,7 +13,7 @@ window.MonacoEnvironment = {
     );
   },
 };
-import { localItems } from "./completions.js";
+import { localItems, pythonHover } from "./completions.js";
 import * as monaco from "monaco-editor";
 const $ = (id) => document.getElementById(id);
 window.addEventListener("message", async function init(e) {
@@ -51,6 +51,7 @@ window.addEventListener("message", async function init(e) {
       tabCompletion: "on",
       fontSize: 15,
       minimap: { enabled: false },
+      stickyScroll: { enabled: false },
       wordWrap: "on",
       padding: { top: 12 },
       scrollBeyondLastLine: false,
@@ -68,6 +69,11 @@ window.addEventListener("message", async function init(e) {
       if (changes.mySnippets) mySnippets = changes.mySnippets.newValue || [];
       const change = changes["lang:" + site];
       if (change) E.setModelLanguage(model, change.newValue);
+    });
+    L.registerHoverProvider("python", {
+      provideHover(m, pos) {
+        return pythonHover(M, m, pos);
+      },
     });
     L.registerCompletionItemProvider(
       Array.from(select.options, (o) => o.value),

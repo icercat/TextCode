@@ -52,7 +52,8 @@ export function localItems(M, m, pos, word, before) {
   return items.map(({ label, kind, type }) => {
     const call = kind === "Method" && !paren && language === "python";
     return {
-      label,
+      label:
+        language === "python" && type ? { label, description: type } : label,
       kind: M.languages.CompletionItemKind[kind],
       detail: type || language,
       sortText: "1" + label,
@@ -63,4 +64,40 @@ export function localItems(M, m, pos, word, before) {
         : 0,
     };
   });
+}
+
+export function pythonHover(M, model, pos) {
+  const word = model.getWordAtPosition(pos);
+  if (!word) return;
+  const line = model.getLineContent(pos.lineNumber);
+  const before = line.slice(0, word.startColumn - 1);
+  if (before.endsWith(".")) return;
+  const declaration = /^\s*(?::[^=]+)?=(?!=)/.test(
+    line.slice(word.endColumn - 1),
+  );
+  const end = new M.Position(
+    pos.lineNumber,
+    declaration ? line.length + 1 : word.startColumn,
+  );
+  const start = model.getPositionAt(
+    Math.max(0, model.getOffsetAt(end) - 80000),
+  );
+  const code =
+    model.getValueInRange(M.Range.fromPositions(start, end)) +
+    (declaration ? "\n" : "");
+  const symbol = pythonHints(code, code.length, false).find(
+    (i) => i.label === word.word,
+  );
+  if (symbol?.kind !== "Variable" || !symbol.type) return;
+  return {
+    range: new M.Range(
+      pos.lineNumber,
+      word.startColumn,
+      pos.lineNumber,
+      word.endColumn,
+    ),
+    contents: [
+      { value: "推測型別 · `" + symbol.type.replaceAll("`", "") + "`" },
+    ],
+  };
 }
