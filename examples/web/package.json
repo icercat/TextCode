@@ -1,0 +1,20 @@
+{
+  "name": "draft-tools",
+  "publisher": "textcode",
+  "version": "1.0.0",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "browser": "./extension.js",
+  "activationEvents": [
+    "onLanguage:python"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "draft.insert",
+        "title": "插入 Python 問候語"
+      }
+    ]
+  }
+}

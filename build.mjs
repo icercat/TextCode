@@ -90,3 +90,21 @@ await build({
   outfile: "dist/python/sandbox.js",
   define: { PYTHON_WORKER_SOURCE: JSON.stringify(worker.outputFiles[0].text) },
 });
+
+// Code-OSS runs only in the opaque web extension sandbox.
+const host = await build({
+  entryPoints: ["host-worker.js"],
+  bundle: true,
+  format: "iife",
+  define: { "import.meta.url": "self.location.href" },
+  write: false,
+  minify: true,
+  loader: { ".css": "empty" },
+  legalComments: "eof",
+});
+await build({
+  entryPoints: ["host-sandbox.js"],
+  bundle: true,
+  outfile: "dist/host/sandbox.js",
+  define: { HOST_SOURCE: JSON.stringify(host.outputFiles[0].text) },
+});

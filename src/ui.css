@@ -130,3 +130,67 @@ dialog {
 dialog::backdrop {
   background: #0008;
 }
+.python-pref {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 6px;
+  cursor: pointer;
+}
+.python-pref input {
+  accent-color: var(--mint);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+#host-toggle,
+.host-row,
+.host-row button,
+.host-row select {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+}
+#host-toggle,
+.host-row button,
+.host-row select {
+  padding: 5px 9px;
+  border-radius: 5px;
+}
+#host-toggle.running {
+  color: var(--mint);
+  border-color: #428c88;
+}
+#host-panel {
+  background: #192437;
+  padding: 10px 16px;
+  border-block: 1px solid #334154;
+}
+.host-row {
+  flex-wrap: wrap;
+}
+#host-market {
+  margin-left: auto;
+}
+#host-stop {
+  color: #ffbab7;
+  background: #462531;
+  border-color: #714556;
+}
+#host-status {
+  font-size: 13px;
+  margin-top: 6px;
+  color: #bfcee3;
+  max-height: 4.8em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+#host-status.error {
+  color: #ffb4af;
+}
+#host-panel button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

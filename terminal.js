@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 
-export function mountTerminal(editor) {
+export function mountTerminal(editor, enabled) {
   const model = editor.getModel();
   let session;
   const panel = $("terminal"),
@@ -68,6 +68,7 @@ export function mountTerminal(editor) {
   }
   async function run() {
     if (
+      !enabled ||
       session ||
       model.getLanguageId() !== "python" ||
       document.querySelector("dialog").open
@@ -124,7 +125,7 @@ export function mountTerminal(editor) {
     editor.focus();
   }
   function sync() {
-    $("python").hidden = model.getLanguageId() !== "python";
+    $("python").hidden = !enabled || model.getLanguageId() !== "python";
     if ($("python").hidden) {
       finish("已停止");
       visible(false);
@@ -132,6 +133,12 @@ export function mountTerminal(editor) {
   }
   sync();
   model.onDidChangeLanguage(sync);
+  chrome.storage.onChanged.addListener(({ pythonEnabled }, area) => {
+    if (pythonEnabled && area === "local") {
+      enabled = pythonEnabled.newValue !== false;
+      sync();
+    }
+  });
   window.addEventListener("pagehide", () => finish("已停止"));
   $("run").onclick = (e) => {
     if (e.isTrusted) run();

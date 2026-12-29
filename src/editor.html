@@ -10,6 +10,15 @@
         aria-label="程式語言"
       ></select
       ><small>✓ 已信任的工作區</small>
+      <button
+        id="host-toggle"
+        aria-expanded="false"
+        aria-controls="host-panel"
+        title="VS Code Web 擴充功能主機"
+      >
+        <i class="codicon codicon-extensions"></i>
+        <span id="host-label">擴充功能主機</span>
+      </button>
       <div id="python" hidden>
         <button
           id="terminal-toggle"
@@ -32,6 +41,17 @@
         </button>
       </div>
     </header>
+    <div id="host-panel" hidden>
+      <div class="host-row">
+        <select id="host-plugin" aria-label="已安裝的 Web 外掛"></select>
+        <button id="host-start" class="primary">啟動主機</button>
+        <button id="host-stop" hidden>停止主機</button>
+        <select id="host-commands" aria-label="外掛命令" hidden></select>
+        <button id="host-execute" hidden>執行命令</button>
+        <button id="host-market">外掛商城</button>
+      </div>
+      <div id="host-status" role="status"></div>
+    </div>
     <div id="code"></div>
     <div id="terminal" hidden>
       <div class="tools">

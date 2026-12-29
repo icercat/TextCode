@@ -20,15 +20,32 @@ const names = {
   problemMatchers: "問題比對器",
   colors: "介面色彩",
 };
+export const webLabel = "Web 擴充功能主機（實驗性）";
+export function webEntry(pkg) {
+  if (typeof pkg.browser !== "string" || pkg.extensionDependencies?.length)
+    return;
+  const path = pkg.browser.replace(/^\.\//, "");
+  if (
+    !/^[\w@.+/-]+$/.test(path) ||
+    path.split("/").some((x) => !x || x === "." || x === "..") ||
+    /\.(mjs|json|ts|wasm)$/i.test(path)
+  )
+    return;
+  return path.endsWith(".js") || path.endsWith(".cjs") ? path : path + ".js";
+}
 export function inspect(pkg, languages) {
   const supported = [],
     unsupported = new Set();
-  if (pkg.main || pkg.browser || pkg.activationEvents?.length)
-    unsupported.add("執行外掛程式（需要 VS Code 擴充功能主機）");
+  const web = webEntry(pkg);
+  if (web) supported.push(webLabel);
+  else if (pkg.browser) unsupported.add("Web 入口無法獨立載入");
+  else if (pkg.main || pkg.activationEvents?.length)
+    unsupported.add("需要桌面版主機或缺少 Web 入口");
   if (pkg.extensionPack?.length) unsupported.add("擴充功能套件組");
   if (pkg.extensionDependencies?.length) unsupported.add("相依外掛");
   const c = pkg.contributes || {};
   for (const key of Object.keys(c)) {
+    if (web && key === "commands") continue;
     if (key !== "themes" && key !== "snippets") {
       unsupported.add(Object.hasOwn(names, key) ? names[key] : key);
     }
@@ -58,10 +75,12 @@ export function report(supported, unsupported) {
   return {
     supported,
     unsupported,
-    state: !supported.length
-      ? "blocked"
-      : unsupported.length
-        ? "partial"
-        : "ready",
+    state: supported.includes(webLabel)
+      ? "web"
+      : !supported.length
+        ? "blocked"
+        : unsupported.length
+          ? "partial"
+          : "ready",
   };
 }

@@ -1,6 +1,6 @@
 import { unzipSync, strFromU8 } from "fflate";
 import { parse } from "jsonc-parser";
-import { inspect, report } from "./compatibility.js";
+import { inspect, report, webEntry, webLabel } from "./compatibility.js";
 export function unpack(bytes, languages) {
   let size = 0;
   const files = unzipSync(bytes, {
@@ -96,20 +96,65 @@ export function unpack(bytes, languages) {
       skipped.add("無法讀取佈景 " + t.path);
     }
   }
-  if (!themes.length && !snippets.length)
+  const entry = webEntry(pkg);
+  let web;
+  if (entry) {
+    try {
+      if (!/^[a-z0-9_-]+\.[a-z0-9_.-]+$/i.test(id))
+        throw Error("外掛識別碼無效");
+      const path = "extension/" + entry;
+      let found = false;
+      const source = unzipSync(bytes, {
+        filter: (f) => {
+          if (f.name !== path) return false;
+          if (found || !f.originalSize || f.originalSize > 3 * 1024 * 1024)
+            throw Error("Web 入口重複、空白或超過 3 MB");
+          found = true;
+          return true;
+        },
+      })[path];
+      if (!source) throw Error("缺少 Web 入口 " + entry);
+      const { name, publisher, version, engines, displayName } = pkg;
+      const commands = Array.isArray(c.commands)
+        ? c.commands
+            .filter((x) => typeof x?.command === "string")
+            .map(({ command, title }) => ({
+              command,
+              title: typeof title === "string" ? title : command,
+            }))
+        : [];
+      web = {
+        source: strFromU8(source),
+        manifest: {
+          name,
+          publisher,
+          version,
+          engines,
+          displayName,
+          contributes: { commands },
+        },
+      };
+    } catch (err) {
+      skipped.add(err.message);
+    }
+  }
+  if (!themes.length && !snippets.length && !web)
     throw new Incompatible(
-      "沒有可用的片段或 JSON 佈景。" + [...skipped].join("、"),
+      "沒有可用的片段、佈景或 Web 入口。" + [...skipped].join("、"),
     );
   return {
     id,
+    ...(web ? { web } : {}),
     version: String(pkg.version || ""),
     snippets,
     themes,
     displayName: pkg.displayName || pkg.name,
     compatibility: report(
-      [snippets.length && "程式碼片段", themes.length && "色彩佈景"].filter(
-        Boolean,
-      ),
+      [
+        web && webLabel,
+        snippets.length && "程式碼片段",
+        themes.length && "色彩佈景",
+      ].filter(Boolean),
       [...skipped],
     ),
   };

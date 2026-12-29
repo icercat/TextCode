@@ -32,6 +32,15 @@ try {
     (site) => chrome.storage.local.set({ ["lang:" + site]: "python" }),
     site,
   );
+  const popup = await ctx.newPage();
+  await popup.goto(base + "popup.html");
+  const enabled = popup.locator("#python-enabled");
+  await popup.waitForSelector("#python-enabled:enabled");
+  assert.ok(await enabled.isChecked());
+  await enabled.uncheck();
+  await popup.reload();
+  await popup.waitForSelector("#python-enabled:enabled");
+  assert.ok(!(await enabled.isChecked()));
   await page.bringToFront();
   await page.goto(site);
   await ctx.setOffline(true);
@@ -47,6 +56,9 @@ try {
     })
     .catch(() => {});
   frame = page.frames().find((f) => f.url() === base + "editor.html");
+  await frame.waitForSelector("#apply:enabled");
+  assert.ok(!(await frame.isVisible("#python")));
+  await enabled.check();
   await frame.waitForSelector("#run");
   console.log("editor ready");
   await frame.click("#run");
@@ -114,6 +126,17 @@ try {
   );
   await page.keyboard.press("Shift+F5");
   assert.equal(await frame.innerText("#run-state"), "已停止");
+  await start("while True: pass");
+  await enabled.uncheck();
+  await frame.waitForSelector("#python", { state: "hidden" });
+  assert.equal(await frame.textContent("#run-state"), "已停止");
+  assert.ok(!(await frame.isVisible("#terminal")));
+  assert.ok(
+    !page.frames().some((f) => f.url().endsWith("/python/sandbox.html")),
+  );
+  await enabled.check();
+  await frame.waitForSelector("#run:visible");
+  console.log("Python switch PASS");
   await start('while True: print("x" * 4096)');
   assert.ok((await result()).length <= 65536);
   assert.match(await frame.innerText("#run-state"), /上限/);

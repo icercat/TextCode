@@ -1,6 +1,6 @@
 # TextCode
 
-在 Chrome 與 Brave 的多行文字區使用 Monaco 編輯器，支援切換程式語言與匯入 VSIX 片段及佈景。
+在 Chrome 與 Brave 的多行文字區使用 Monaco 編輯器，支援語言切換、離線 Python、片段、佈景與實驗性的 VS Code Web 擴充功能主機。
 
 [下載最新安裝包](https://github.com/icercat/TextCode/releases/latest/download/TextCode.zip) · [查看發行版本](https://github.com/icercat/TextCode/releases)
 
@@ -18,6 +18,8 @@
 - 從工具列開啟「外掛商城與佈景」，按左上方套件圖示「從 VSIX 安裝」並選取可信來源的本機 VSIX。下次開啟編輯器生效。可用隨附的 demo.vsix 測試，選 Ocean 佈景與 JavaScript，輸入 tclog 後按 Ctrl + Space，再按 Enter 插入 console.log()。
 
 ## 直接執行 Python
+
+點工具列 TextCode 圖示，勾選或取消「啟用本機 Python 直譯器」。這是所有網站共用的設定，預設開啟。關閉後會中止執行中的程式並隱藏終端機，保留 Python 語法高亮、補全與片段。
 
 在 TextCode 選擇 Python，按右上角「執行 Python」或 F5，即可在下方的終端機查看輸出及錯誤行號。不必先套用到網頁，也不需要安裝商城中的 Python 外掛。
 
@@ -78,6 +80,18 @@ $0
 
 在 [Try Python](https://www.w3schools.com/python/trypython.asp?filename=demo_default) 開啟 TextCode。未設定網站語言時預設使用 Python。輸入 pri 或 Print，選擇小寫 print 提示並按 Tab，可插入 print()。若提示未出現，按 Ctrl + Space。可按 F5 在本機測試，或套用後按網站的 Run 交由網站執行。程式碼中的既有名稱與字串不會被批次改寫。
 
+## VS Code Web 擴充功能主機（實驗性）
+
+1. 在「外掛商城與佈景」搜尋 `sort lines`，安裝標示為「Web 試用」的 Tyriar.sort-lines。也可以從 VSIX 安裝 [示範外掛](demo-web.vsix)。
+2. 開啟文字區，點「擴充功能主機」，選取已安裝的外掛，按「啟動主機」。每個編輯器一次執行一個外掛，預設關閉。
+3. 使用 Sort lines 時，選取多行文字，在清單選擇 `Sort lines (ascending, case sensitive)`，按「執行命令」。可用 Ctrl+Z 復原，「套用」才會寫回網頁。
+4. 使用示範外掛時，把語言設為 Python，再啟動主機。試著輸入 `tcgr` 後按 Ctrl+Space，選取 `tcgreet`，或執行「插入 Python 問候語」。把游標移到 `print` 上可看說明。
+5. 再點主機按鈕可收合面板。按「停止主機」、切換語言、變更已安裝清單或關閉編輯器會結束主機。
+
+只啟動你信任的外掛。外掛可讀寫目前的草稿與選取範圍，工作區預設為已信任。安裝只將套件內容存到瀏覽器，外掛不會隨網站啟動。主機透過 [monaco-vscode-api](https://github.com/CodinGame/monaco-vscode-api) 執行 Code-OSS 的 `ExtensionHostMain`、RPC 和 `require("vscode")`，位於獨立的沙箱 Worker。沙箱禁止一般網路連線，沒有網站 DOM、瀏覽器擴充功能 API 或本機檔案系統權限。
+
+目前支援單檔 CommonJS 的 `browser` 入口、文字文件與選取範圍同步、已註冊的無參數命令、文字編輯、純文字補全與懸停說明。外掛會在手動啟動時載入。未提供完整的 VS Code 工作台、原生 Node.js、外掛相依套件、多檔案載入、持久狀態、除錯器、語言伺服器或終端機 API。啟動成功僅代表完成載入，特定功能仍可能需要尚未支援的 API。
+
 ## 外掛商城
 
 從工具列選「外掛商城與佈景」，可搜尋 Open VSX 全部分類。左側顯示已安裝、Marketplace 和推薦清單，支援關鍵字即時搜尋、分類、排序與翻頁。相容性篩選只針對目前這一頁。想找可匯入的內容，建議先選「程式碼片段」或「色彩佈景」。
@@ -87,6 +101,7 @@ $0
 | 標記 | 意義 |
 | --- | --- |
 | 綠色「可匯入」 | 套件宣告可匯入的片段或 JSON 佈景。佈景只套用編輯器配色和近似語法色彩。 |
+| 藍色「Web 試用」 | 套件宣告瀏覽器入口，可試用主機。請查看「功能貢獻」確認已知限制。 |
 | 黃色「部分支援」 | 只匯入可用內容。命令、程式執行、未支援的語言等部分不會生效。 |
 | 紅色「不支援」 | 未找到可匯入內容，隱藏安裝按鈕。 |
 | 灰色「無法檢查」 | 讀取或核對套件資訊失敗，可按「重試」。 |
@@ -101,12 +116,14 @@ $0
 
 使用 VS Code 的 Monaco Editor。所有文字區沿用 Monaco Standalone 的預設已信任狀態。此狀態不會變更桌面 VS Code 或瀏覽器權限。文字在本機編輯，套用後網站可讀取。擴充功能不儲存草稿或上傳內容。語言偏好、片段與佈景留在瀏覽器本機儲存空間。
 
-只讀取 VSIX 的 contributes.snippets 與 contributes.themes。佈景支援部分 JSON 色彩與近似的語法顏色映射。未支援 TextMate 文法、外掛執行碼、語言伺服器、終端機或 Microsoft Visual Studio Marketplace 連線安裝。檔案上限 25 MB，解壓的 JSON 與片段合計上限 20 MB，另受瀏覽器本機儲存配額限制。
+從 VSIX 讀取片段、佈景、外掛資訊與指定的 Web 入口。佈景支援部分 JSON 色彩與近似的語法顏色映射。未支援 TextMate 文法、桌面外掛執行碼、語言伺服器、外掛終端機或 Microsoft Visual Studio Marketplace 連線安裝。檔案上限 25 MB，解壓的 JSON 與片段合計上限 20 MB，Web 入口上限 3 MB，另受瀏覽器本機儲存配額限制。
 
 ## 從原始碼建置
 
 Node.js 22 以上，執行 npm ci 和 npm run build，再載入 dist。BRAVE 環境變數設為 Brave 執行檔完整路徑後執行 npm run brave，會以暫存設定檔測試。npm test 使用 Linux Chromium 與模擬的擴充功能 API。
 設定 BRAVE 後執行 npm run market 可連線 Open VSX 測試搜尋、下載與移除。
 執行 npm run complete 可在 Brave 測試自訂片段、Python 變數、成員提示與 JavaScript 物件補全。
+
+設定 BRAVE 後執行 npm run host 測試 Web 外掛安裝、啟動、命令、補全、懸停說明、失敗提示與停止。示範外掛原始碼見 [examples/web](examples/web)，在專案根目錄執行 node examples/web/package.mjs 可重建 demo-web.vsix。
 
 設定 BRAVE 後執行 npm run runtime 可在離線狀態測試內建 Python 直譯器、終端機輸入、錯誤和中止。執行 node python.mjs 可連線 W3Schools 測試執行與套用。

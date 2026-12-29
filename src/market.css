@@ -381,6 +381,9 @@ details[open] summary:before {
 .state {
   flex: none;
 }
+.web {
+  color: #81c9ff;
+}
 .ready {
   color: var(--green);
 }

@@ -32,10 +32,9 @@ test("only declared static features are offered", () => {
     state: "ready",
   });
 });
-test("desktop, web, debug and extension-pack only extensions are blocked", () => {
+test("desktop, debug and extension-pack only extensions are blocked", () => {
   for (const pkg of [
     { main: "index.js" },
-    { browser: "index.js" },
     { contributes: { debuggers: [{}] } },
     { extensionPack: ["x.y"] },
     {},
@@ -102,5 +101,34 @@ test("reject declarations with no actual supported data in the VSIX", () => {
         languages,
       ),
     Incompatible,
+  );
+});
+test("Web entry is opt-in and only the declared JS file is stored", () => {
+  const pkg = { main: "node.js", browser: "./dist/web" };
+  assert.equal(inspect(pkg, languages).state, "web");
+  const plugin = unpack(
+    fixture(
+      { commands: [{ command: "demo" }] },
+      { "dist/web.js": "browser", "node.js": "desktop" },
+      pkg,
+    ),
+    languages,
+  );
+  assert.equal(plugin.web.source, '"browser"');
+  assert.equal(plugin.compatibility.state, "web");
+  assert.deepEqual(plugin.compatibility.unsupported, []);
+  assert.throws(() => unpack(fixture({}, {}, pkg), languages), Incompatible);
+  for (const browser of [
+    "../secret.js",
+    "/root.js",
+    "https://example.com",
+    "worker.mjs",
+    {},
+  ]) {
+    assert.equal(inspect({ browser }, languages).state, "blocked");
+  }
+  assert.equal(
+    inspect({ ...pkg, extensionDependencies: ["demo.foo"] }, languages).state,
+    "blocked",
   );
 });

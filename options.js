@@ -44,6 +44,7 @@ const compact = new Intl.NumberFormat("en", {
 });
 const number = new Intl.NumberFormat("zh-TW");
 const labels = {
+  web: ["Web 試用", "beaker"],
   ready: ["可匯入", "check"],
   partial: ["部分支援", "warning"],
   blocked: ["不支援", "circle-slash"],
@@ -86,7 +87,8 @@ function describe(info) {
       (state === "partial" ? "僅能匯入" : "") + supported.join("、") + "。",
     );
   if (unsupported.length) {
-    if (state === "blocked") text.push("此版本沒有可匯入的片段或佈景。");
+    if (state === "blocked")
+      text.push("此版本沒有可用的片段、佈景或 Web 入口。");
     text.push(
       "不支援" +
         (unsupported.length > 3
@@ -98,6 +100,10 @@ function describe(info) {
         "。",
     );
   }
+  if (state === "web")
+    text.push(
+      "安裝後需在編輯器手動啟動，外掛可讀寫目前草稿。只執行可信外掛，部分 VS Code API 尚未支援。",
+    );
   if (supported.includes("色彩佈景"))
     text.push("佈景只套用編輯器配色與近似語法色彩。");
   return text.join("");
@@ -163,7 +169,8 @@ function paint(item) {
   const btn = row.querySelector("button");
   const old = installed.find((p) => key(p.ext) === key(ext));
   const busy = installing.has(key(ext));
-  const same = old?.ext.version === ext.version;
+  const same =
+    old?.ext.version === ext.version && (state !== "web" || !!old.ext.web);
   btn.hidden = false;
   btn.disabled = busy;
   btn.title = "";
@@ -174,7 +181,7 @@ function paint(item) {
   } else if (state === "unknown") {
     btn.textContent = "重試";
     btn.onclick = () => probe(item, controller.signal);
-  } else if (state === "ready" || state === "partial") {
+  } else if (["ready", "partial", "web"].includes(state)) {
     btn.textContent = busy
       ? "安裝中…"
       : same
@@ -195,7 +202,7 @@ function paint(item) {
     message.append(
       el(
         "p",
-        "TextCode 已內建 Python 3.14。將編輯器語言切換為 Python，按 F5 即可執行，無須安裝此外掛。",
+        "TextCode 已內建 Python 3.14。在工具列開啟直譯器，將編輯器語言切換為 Python，按 F5 即可執行，無須安裝此外掛。",
         "ready",
       ),
     );
@@ -381,7 +388,7 @@ function renderDocument() {
     doc.append(
       el(
         "p",
-        "TextCode 只匯入靜態片段與 JSON 佈景，不執行外掛程式。商城先檢查套件宣告，實際可用內容以安裝結果為準。",
+        "Web 試用表示套件宣告瀏覽器入口。主機可試跑單檔 CommonJS，支援命令、文字修改、補全和懸停說明。無法使用 Node.js、檔案系統或網路。",
       ),
     );
   } else {
@@ -407,7 +414,11 @@ function renderDocument() {
 }
 function summary(plugin) {
   return (
-    plugin.snippets.length + " 個片段 / " + plugin.themes.length + " 個佈景"
+    plugin.snippets.length +
+    " 個片段 / " +
+    plugin.themes.length +
+    " 個佈景" +
+    (plugin.web ? " · 在編輯器開啟「擴充功能主機」試用" : "")
   );
 }
 async function renderInstalled() {
@@ -542,7 +553,7 @@ function applyFilter() {
     const { state } = item.info;
     item.row.hidden =
       filter === "usable"
-        ? !["ready", "partial"].includes(state)
+        ? !["ready", "partial", "web"].includes(state)
         : !!filter && state !== filter;
   }
   const first = results.find((item) => !item.row.hidden);

@@ -1,4 +1,20 @@
 const $ = (id) => document.getElementById(id);
+const python = $("python-enabled");
+chrome.storage.local.get("pythonEnabled").then(({ pythonEnabled }) => {
+  python.checked = pythonEnabled !== false;
+  python.disabled = false;
+});
+python.onchange = async () => {
+  python.disabled = true;
+  try {
+    await chrome.storage.local.set({ pythonEnabled: python.checked });
+  } catch {
+    python.checked = !python.checked;
+    $("status").textContent = "無法儲存 Python 設定。";
+  } finally {
+    python.disabled = false;
+  }
+};
 $("manage").onclick = () => chrome.runtime.openOptionsPage();
 chrome.tabs.query({ active: true, currentWindow: true }).then(async ([tab]) => {
   const origin = await chrome.tabs

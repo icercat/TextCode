@@ -13,6 +13,7 @@ window.MonacoEnvironment = {
     );
   },
 };
+import { mountHost } from "./host.js";
 import { mountTerminal } from "./terminal.js";
 import { localItems, pythonHover } from "./completions.js";
 import { keywordProvider } from "./python-keywords.js";
@@ -28,9 +29,15 @@ window.addEventListener("message", async function init(e) {
   const select = await languages(site, e.data.python);
   let {
     plugins = [],
+    pythonEnabled = true,
     theme,
     mySnippets = [],
-  } = await chrome.storage.local.get(["plugins", "mySnippets", "theme"]);
+  } = await chrome.storage.local.get([
+    "plugins",
+    "mySnippets",
+    "theme",
+    "pythonEnabled",
+  ]);
   {
     const M = monaco,
       E = M.editor,
@@ -59,7 +66,8 @@ window.addEventListener("message", async function init(e) {
       scrollBeyondLastLine: false,
     });
     const model = editor.getModel();
-    mountTerminal(editor);
+    mountTerminal(editor, pythonEnabled);
+    mountHost(editor, M, plugins);
     editor.setSelection(
       M.Range.fromPositions(
         model.getPositionAt(start),

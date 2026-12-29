@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "TextCode · 文字區程式編輯器",
-  "version": "1.6.0",
-  "description": "用 Monaco 在文字區編輯程式碼，內建離線 Python 3.14 直譯器，支援程式碼片段與佈景。",
+  "version": "1.7.0",
+  "description": "用 Monaco 在文字區編輯程式碼，內建離線 Python 3.14 直譯器，支援程式碼片段、佈景及實驗性 Web 擴充功能主機。",
   "permissions": ["storage"],
   "host_permissions": [
     "https://open-vsx.org/*",
@@ -29,14 +29,14 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["editor.html", "python/sandbox.html"],
+      "resources": ["editor.html", "python/sandbox.html", "host/sandbox.html"],
       "matches": ["http://*/*", "https://*/*"]
     }
   ],
   "sandbox": {
-    "pages": ["python/sandbox.html"]
+    "pages": ["python/sandbox.html", "host/sandbox.html"]
   },
   "content_security_policy": {
-    "sandbox": "sandbox allow-scripts; default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'none';"
+    "sandbox": "sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-eval'; worker-src blob:; connect-src 'none';"
   }
 }
