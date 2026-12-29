@@ -1,62 +1,179 @@
 <!doctype html>
 <html lang="zh-Hant">
-  <meta charset="utf-8" /><title>TextCode 外掛商城</title
-  ><link rel="stylesheet" href="ui.css" /><link
-    rel="stylesheet"
-    href="market.css"
-  />
-  <body class="settings">
-    <header>
-      <img src="icon.png" />TextCode
-      <a href="snippets.html" style="color: var(--mint); font-size: 14px"
-        >我的程式碼片段</a
-      >
-      <button id="pick">從 VSIX 安裝</button
-      ><input hidden type="file" id="file" accept=".vsix" />
-    </header>
-    <h1>外掛商城</h1>
-    <p>
-      從 Open VSX 匯入程式碼片段和色彩佈景。只安裝支援的內容，不執行外掛程式。
-    </p>
-    <form id="search">
-      <select aria-label="分類" id="category">
-        <option value="Themes">色彩佈景</option>
-        <option value="Snippets">程式碼片段</option></select
-      ><input
-        type="search"
-        placeholder="搜尋名稱或關鍵字"
-        aria-label="搜尋外掛"
-        id="query"
-      /><button class="primary">搜尋</button>
-    </form>
-    <p id="status" role="status"></p>
-    <main>
-      <aside>
-        <h2>已安裝 <small id="count"></small></h2>
-        <label>編輯器佈景<select id="theme"></select></label>
-        <p>下次開啟編輯器時生效。</p>
-        <div id="list"></div>
-      </aside>
-      <div>
-        <nav>
-          <strong id="result" role="status"></strong
-          ><button id="prev" aria-label="上一頁">‹</button
-          ><button id="next" aria-label="下一頁">›</button>
-        </nav>
-        <div id="results"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>擴充功能 · TextCode</title>
+    <link rel="icon" href="icon.png" />
+    <link rel="stylesheet" href="codicons.css" />
+    <link rel="stylesheet" href="market.css" />
+  </head>
+  <body>
+    <nav class="activity" aria-label="活動列">
+      <button id="home" aria-label="擴充功能" title="擴充功能 (Ctrl+Shift+X)">
+        <i class="codicon codicon-extensions"></i>
+      </button>
+      <button id="focus" title="搜尋擴充功能" aria-label="搜尋擴充功能">
+        <i class="codicon codicon-search"></i>
+      </button>
+      <a href="snippets.html" aria-label="我的程式碼片段" title="我的程式碼片段"
+        ><i class="codicon codicon-symbol-snippet"></i
+      ></a>
+      <button id="palette" title="編輯器佈景" aria-label="編輯器佈景">
+        <i class="codicon codicon-paintcan"></i>
+      </button>
+    </nav>
+    <aside>
+      <header>
+        <h1>擴充功能</h1>
+        <button id="refresh" title="重新整理" aria-label="重新整理">
+          <i class="codicon codicon-refresh"></i>
+        </button>
+        <button id="pick" title="從 VSIX 安裝…" aria-label="從 VSIX 安裝">
+          <i class="codicon codicon-package"></i>
+        </button>
+        <input hidden type="file" id="file" accept=".vsix" />
+      </header>
+      <form id="search">
+        <input
+          id="query"
+          type="search"
+          aria-label="搜尋外掛"
+          placeholder="在 Marketplace 中搜尋擴充功能"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button
+          type="button"
+          id="clear"
+          title="清除搜尋條件"
+          aria-label="清除搜尋條件"
+        >
+          <i class="codicon codicon-clear-all"></i>
+        </button>
+        <button type="submit" title="搜尋" aria-label="搜尋">
+          <i class="codicon codicon-search"></i>
+        </button>
+      </form>
+      <div class="filters">
+        <select aria-label="分類" id="category">
+          <option value="">全部分類</option>
+          <option value="Themes">色彩佈景</option>
+          <option value="Snippets">程式碼片段</option>
+          <option value="Programming Languages">程式語言</option>
+          <option value="Debuggers">偵錯工具</option>
+          <option value="Formatters">格式化工具</option>
+          <option value="Linters">程式碼檢查</option>
+          <option value="Extension Packs">套件組</option>
+          <option value="AI">AI</option>
+          <option value="Other">其他</option>
+        </select>
+        <select aria-label="篩選本頁相容性" title="篩選本頁相容性" id="filter">
+          <option value="">全部狀態</option>
+          <option value="usable">本頁可安裝</option>
+          <option value="partial">部分支援</option>
+          <option value="blocked">不支援</option>
+          <option value="unknown">無法檢查</option>
+        </select>
+        <select aria-label="排序" id="sort">
+          <option value="">預設排序</option>
+          <option value="downloadCount">下載次數</option>
+          <option value="averageRating">評分最高</option>
+          <option value="timestamp">最近更新</option>
+        </select>
       </div>
-    </main>
-    <template id="entry"
-      ><article>
-        <div class="badge"></div>
-        <div>
-          <a target="_blank" rel="noopener noreferrer"></a><small></small>
-          <p></p>
-          <span></span>
+      <details open id="installed">
+        <summary>已安裝 <span class="counter" id="count">0</span></summary>
+        <div id="list"></div>
+      </details>
+      <section class="catalog">
+        <h2>
+          <i class="codicon codicon-chevron-down"></i> Marketplace
+          <span id="result" role="status"></span>
+        </h2>
+        <div id="scroll">
+          <div id="results"></div>
+          <p id="empty"></p>
         </div>
-        <button class="primary" disabled>檢查中</button>
-      </article></template
-    >
+        <div class="pager">
+          <span id="page"></span
+          ><button id="prev" aria-label="上一頁">
+            <i class="codicon codicon-chevron-left"></i></button
+          ><button id="next" aria-label="下一頁">
+            <i class="codicon codicon-chevron-right"></i>
+          </button>
+        </div>
+      </section>
+      <details id="suggestions" hidden open>
+        <summary>推薦</summary>
+        <div id="recommendations"></div>
+      </details>
+    </aside>
+    <main>
+      <div class="tabbar">
+        <div id="tab">
+          <button id="back" aria-label="返回清單">
+            <i class="codicon codicon-arrow-left"></i></button
+          ><i class="codicon codicon-extensions"></i
+          ><span id="caption">擴充功能</span
+          ><button id="close" title="關閉詳細資料" aria-label="關閉詳細資料">
+            <i class="codicon codicon-close"></i>
+          </button>
+        </div>
+      </div>
+      <div id="welcome">
+        <i class="codicon codicon-extensions"></i>
+        <p>選擇擴充功能以查看詳細資料</p>
+        <button class="primary" id="browse">搜尋擴充功能</button>
+      </div>
+      <section id="detail" hidden>
+        <header class="hero">
+          <div id="logo"></div>
+          <div class="overview">
+            <h1 id="name"></h1>
+            <div id="publisher"></div>
+            <p id="desc"></p>
+            <div id="actions"></div>
+          </div>
+        </header>
+        <div id="notice"></div>
+        <nav id="tabs" aria-label="外掛資訊">
+          <button data-view="readme">詳細資料</button
+          ><button data-view="features">功能貢獻</button
+          ><button data-view="versions">版本歷程</button>
+        </nav>
+        <div class="columns">
+          <article id="document"></article>
+          <section id="metadata"></section>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <strong><i class="codicon codicon-extensions"></i> TextCode</strong
+      ><span class="source">Open VSX</span
+      ><span role="status" id="status"></span
+      ><label
+        ><i class="codicon codicon-paintcan"></i
+        ><select
+          id="theme"
+          aria-label="編輯器佈景"
+          title="選擇編輯器佈景，下次開啟編輯器時生效"
+        ></select
+      ></label>
+    </footer>
+    <template id="entry"
+      ><div class="entry">
+        <div class="logo"></div>
+        <div class="text">
+          <div class="line"><b></b><small></small></div>
+          <p></p>
+          <div class="line">
+            <span class="author"></span><span class="state"></span
+            ><button class="primary"></button>
+          </div>
+        </div></div
+    ></template>
+    <script src="languages.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

@@ -1,4 +1,6 @@
 import { cpSync as copy } from "node:fs";
+import { codiconsLibrary } from "./node_modules/monaco-editor/esm/vs/base/common/codiconsLibrary.js";
+import { getCodiconFontCharacters } from "./node_modules/monaco-editor/esm/vs/base/common/codiconsUtil.js";
 import { build } from "esbuild";
 copy("src", "dist", { recursive: true });
 for (const file of ["LICENSE", "ThirdPartyNotices.txt"])
@@ -11,9 +13,11 @@ await build({
   outfile: "dist/options.js",
   legalComments: "eof",
 });
-for (const name of ["fflate", "jsonc-parser"])
+for (const name of ["fflate", "jsonc-parser", "marked", "dompurify"])
   copy(
-    "node_modules/" + name + (name === "fflate" ? "/LICENSE" : "/LICENSE.md"),
+    "node_modules/" +
+      name +
+      (name === "jsonc-parser" ? "/LICENSE.md" : "/LICENSE"),
     "dist/" + name + ".txt",
   );
 const root = "node_modules/monaco-editor/esm/vs/";
@@ -34,3 +38,29 @@ await build({
 });
 for (const lib of ["common", "highlight", "lr", "python"])
   copy("node_modules/@lezer/" + lib + "/LICENSE", "dist/lezer-" + lib + ".txt");
+
+// Use the same font and glyph mapping as the bundled Monaco editor.
+const glyphs = getCodiconFontCharacters();
+await build({
+  stdin: {
+    loader: "css",
+    resolveDir: process.cwd(),
+    contents:
+      '@import "./' +
+      root +
+      'base/browser/ui/codicons/codicon/codicon.css";\n' +
+      Object.values(codiconsLibrary)
+        .map(
+          ({ id }) =>
+            ".codicon-" +
+            id +
+            '::before{content:"' +
+            String.fromCodePoint(glyphs[id]) +
+            '"}',
+        )
+        .join("\n"),
+  },
+  bundle: true,
+  loader: { ".ttf": "file" },
+  outfile: "dist/codicons.css",
+});
